@@ -5,14 +5,15 @@ An untitled, incomplete PSX game. Human written.
 - [psx-idk](#psx-idk)
   - [Table of Contents](#table-of-contents)
   - [Setup](#setup)
-    - [Toolchain Dependencies](#toolchain-dependencies)
+    - [Compiler Dependencies](#compiler-dependencies)
       - [Debian-based](#debian-based)
       - [Fedora](#fedora)
-    - [Toolchain](#toolchain)
+    - [Compiler](#compiler)
+    - [PSY-Q](#psy-q)
   - [Build](#build)
 
 ## Setup
-### Toolchain Dependencies
+### Compiler Dependencies
 #### Debian-based
 ```
 $ sudo apt -y install \
@@ -41,10 +42,13 @@ $ sudo dnf -y install \
     libisl-devel
 ```
 
-### Toolchain
+### Compiler
 ```
 $ ./scripts/xcc.sh
 ```
+
+### PSY-Q
+Place a copy of a PSY-Q SDK (should have `LIB` and `INCLUDE` subdirectories) at `scratch/psyq`. Not included with project.
 
 ## Build
 ```

@@ -11,6 +11,7 @@ CC := mipsel-none-elf-gcc
 OBJCOPY := mipsel-none-elf-objcopy
 
 CFLAGS := \
+	-I scratch/psyq/INCLUDE \
 	-march=r3000 \
 	-mtune=r3000 \
 	-msoft-float \
@@ -32,6 +33,7 @@ ASFLAGS := \
 LDFLAGS := \
 	-T link.ld \
 	-nostdlib \
+	-L scratch/psyq/LIB \
 	-Wl,--build-id=none
 
 export PATH := $(PATH):xcc/bin
