@@ -11,7 +11,7 @@ CC := mipsel-none-elf-gcc
 OBJCOPY := mipsel-none-elf-objcopy
 
 CFLAGS := \
-	-I scratch/psyq/INCLUDE \
+	-I xcc/include \
 	-march=r3000 \
 	-mtune=r3000 \
 	-msoft-float \
@@ -30,10 +30,35 @@ ASFLAGS := \
 	-fno-pic \
 	-G0
 
+# TODO: Add remaining libraries (libsn, libsnd, libspu, libtap) once the
+# 		conversion error for libsn is fixed (can likely just downgrade PSY-Q?)
+LIBS := -lgcc \
+	-Wl,--start-group \
+	-lapi \
+	-lc \
+	-lc2 \
+	-lcard \
+	-lcd \
+	-lcomb \
+	-lds \
+	-letc \
+	-lgpu \
+	-lgs \
+	-lgte \
+	-lgun \
+	-lhmd \
+	-lmath \
+	-lmcrd \
+	-lmcx \
+	-lpad \
+	-lpress \
+	-lsio \
+	-Wl,--end-group
+
 LDFLAGS := \
 	-T link.ld \
 	-nostdlib \
-	-L scratch/psyq/LIB \
+	-L xcc/lib \
 	-Wl,--build-id=none
 
 export PATH := $(PATH):xcc/bin
@@ -43,6 +68,7 @@ export PATH := $(PATH):xcc/bin
 # ISO
 $(BUILD)/$(GAME).bin $(BUILD)/$(GAME).cue: $(BUILD)/iso.xml
 	mkpsxiso \
+		-y \
 		--output $(BUILD)/$(GAME).bin \
 		--cuefile $(BUILD)/$(GAME).cue \
 		$<
@@ -73,7 +99,7 @@ $(BUILD)/obj/%.o: $(SRC)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD)/obj/main.elf: $(OFILES) link.ld
-	$(CC) $(LDFLAGS) $(OFILES) -lgcc -o $@
+	$(CC) $(LDFLAGS) $(OFILES) $(LIBS) -o $@
 
 clean:
 	rm -rf $(BUILD)
