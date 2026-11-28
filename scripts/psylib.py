@@ -1,12 +1,17 @@
 import dataclasses
 import struct
-from typing import BinaryIO, Optional
+from typing import Any, BinaryIO, Optional
 
 
 @dataclasses.dataclass
 class External:
     name: str
     uninitialized: bool
+
+
+class DecodeError(Exception):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
 
 
 @dataclasses.dataclass
@@ -81,7 +86,8 @@ class PsyQLibrary:
     def decode(file: BinaryIO) -> "PsyQLibrary":
         magic, version = struct.unpack("3sB", file.read(4))
         assert magic == b"LIB"
-        assert version == 1
+        if version != 1:
+            raise DecodeError(f"unknown version {version}")
         modules: list[PsyQModule] = []
         module = PsyQModule.decode(file)
         while module is not None:

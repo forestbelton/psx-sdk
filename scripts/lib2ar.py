@@ -4,6 +4,7 @@ import argparse
 import tempfile
 import pathlib
 import subprocess
+from typing import Any
 
 from scripts import psylib
 
@@ -11,20 +12,40 @@ AR = "xcc/bin/mipsel-none-elf-ar"
 PSYQ_OBJ_PARSER = "psyq-obj-parser"
 
 
+class ConversionError(Exception):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-dir", default=".")
     parser.add_argument("libfiles", nargs="+")
     args = parser.parse_args()
-    for libfile in args.libfiles:
-        convert_library(libfile, args.output_dir)
+    libfiles: list[str] = args.libfiles
+    first_libfile = pathlib.Path(args.libfiles[0])
+    if len(args.libfiles) == 1 and first_libfile.is_dir():
+        libfiles = list(
+            str(file)
+            for file in first_libfile.iterdir()
+            if file.name.endswith(".LIB") or file.name.endswith(".lib")
+        )
+    for libfile in libfiles:
+        try:
+            convert_library(libfile, args.output_dir)
+        except Exception as exc:
+            raise ConversionError(f"could not convert '{libfile}'") from exc
 
 
 def convert_library(libfile: str, output_dir: str) -> None:
-    assert libfile.lower().endswith(".lib")
-    arfile = pathlib.Path(output_dir) / (
-        pathlib.Path(libfile).name.replace(".LIB", ".a").replace(".lib", ".a")
-    )
+    libpath = pathlib.Path(libfile)
+    if not libpath.exists():
+        raise ConversionError(f"'{libfile}' does not exist")
+    if not libpath.is_file():
+        raise ConversionError(f"'{libfile}' is not a file")
+    if not libpath.name.lower().endswith(".lib"):
+        raise ConversionError(f"'{libfile}' must be .LIB or .lib")
+    arfile = pathlib.Path(output_dir) / libpath.name.lower().replace(".lib", ".a")
     with tempfile.TemporaryDirectory() as tmpdir:
         with open(libfile, "rb") as libf:
             library = psylib.PsyQLibrary.decode(libf)
