@@ -1,3 +1,4 @@
 build/
 scratch/
 xcc/
+__pycache__/
