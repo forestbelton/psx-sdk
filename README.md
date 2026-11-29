@@ -1,5 +1,5 @@
-# psx-idk
-An untitled, incomplete PSX game. Human written.
+# psx-sdk
+SDK for the PlayStation One (PSX).
 
 ## Table of Contents
 - [psx-idk](#psx-idk)
